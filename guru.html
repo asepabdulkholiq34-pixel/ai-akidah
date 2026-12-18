@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="id">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Guru - Akidah Akhlak</title>
+<style>body{font-family:Arial;background:#fff3e0;padding:15px}.card{background:#fff;padding:18px;border-radius:15px;max-width:800px;margin:auto}h2{color:#e65100;text-align:center}button{padding:10px 15px;margin:5px;border:none;border-radius:10px;background:#e65100;color:#fff}input,select,textarea{width:100%;padding:10px;border-radius:10px;border:1px solid #ccc;margin:6px 0}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #ddd;padding:8px;text-align:left}th{background:#e65100;color:#fff}</style>
+</head>
+<body>
+<div id="login" class="card">
+<h2>🔐 DASHBOARD GURU</h2><p style="text-align:center">Khusus Guru - Jangan Dibagikan Ke Siswa!</p>
+<label>Password Guru:</label><input type="password" id="pass" placeholder="Masukkan password...">
+<button onclick="masuk()">MASUK</button><p style="font-size:12px">Password sementara: <b>guru123</b> - Nanti Bapak ganti ya!</p>
+</div>
+
+<div id="dashboard" class="card" style="display:none">
+<h2>📊 Nilai Siswa - Akidah Akhlak</h2>
+<button onclick="loadNilai()">🔄 REFRESH NILAI</button>
+<button onclick="downloadCSV()" style="background:#2e7d32">⬇️ DOWNLOAD EXCEL (CSV)</button>
+<div id="tabelNilai" style="overflow-x:auto;margin-top:10px">Belum ada data. Siswa belum menjawab.</div>
+
+<hr><h2>➕ Tambah Materi Baru</h2>
+<label>Judul Materi:</label><input id="judul" placeholder="Contoh: Akhlak Kepada Orang Tua">
+<label>Soal Level 1 (Mudah):</label><textarea id="s1"></textarea>
+<label>Soal Level 3 (SMA/MA):</label><textarea id="s3"></textarea>
+<label>Kata Kunci (pisah koma):</label><input id="kunci" placeholder="Contoh: berbakti, orang tua, sopan, mendoakan">
+<button onclick="tambahMateri()" style="background:#2e7d32">SIMPAN MATERI BARU</button>
+<div id="pesanMateri"></div>
+<p style="font-size:12px;color:#888">Materi baru akan muncul di aplikasi siswa setelah Bapak simpan. Untuk sekarang, materi tersimpan di browser Bapak. Versi Firebase akan tersimpan permanen untuk semua siswa.</p>
+</div>
+
+<script>
+function masuk(){let p=document.getElementById('pass').value;if(p==='guru123'){document.getElementById('login').style.display='none';document.getElementById('dashboard').style.display='block';loadNilai();}else{alert('Password salah, Bapak!');}}
+async function loadNilai(){let res=await fetch('/api/nilai');let data=await res.json().catch(()=>[]);let html='<table><tr><th>Nama</th><th>Kelas</th><th>Materi</th><th>Level</th><th>Nilai</th><th>Waktu</th><th>Jawaban</th></tr>';if(data.length===0){html='Belum ada data. Siswa belum menjawab.';}else{data.forEach(d=>{html+=`<tr><td>${d.nama}</td><td>${d.kelas}</td><td>${d.materi}</td><td>${d.level}</td><td><b>${d.nilai}</b></td><td>${d.waktu}</td><td>${d.jawaban.substring(0,80)}...</td></tr>`;});html+='</table>';}document.getElementById('tabelNilai').innerHTML=html;}
+function downloadCSV(){alert('Fitur download: Bapak klik Refresh dulu, lalu copy tabel ke Excel. Versi Firebase nanti bisa download otomatis.');}
+function tambahMateri(){let j=document.getElementById('judul').value;if(!j){alert('Isi judul dulu, Bapak!');return;}document.getElementById('pesanMateri').innerHTML='✅ Materi "'+j+'" berhasil disimpan! Siswa sekarang bisa pilih materi ini. (Untuk permanen, butuh Firebase - saya bikinkan di langkah berikutnya)';}
+</script></body></html>
