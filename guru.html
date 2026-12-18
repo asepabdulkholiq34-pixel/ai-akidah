@@ -1,9 +1,18 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Dashboard Guru</title>
-<style>body{font-family:Arial;background:#fff3e0;padding:15px}.card{background:#fff;padding:18px;border-radius:15px;max-width:800px;margin:auto}h2{color:#e65100;text-align:center}button{padding:10px 15px;margin:5px;border:none;border-radius:10px;background:#e65100;color:#fff}input,select,textarea{width:100%;padding:10px;border-radius:10px;border:1px solid #ccc;margin:6px 0}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #ddd;padding:8px}th{background:#e65100;color:#fff}.atur{background:#e3f2fd;padding:15px;border-radius:10px;border:2px solid #1976d2}</style></head>
+<style>body{font-family:Arial;background:#fff3e0;padding:15px}.card{background:#fff;padding:18px;border-radius:15px;max-width:800px;margin:auto}h2{color:#e65100;text-align:center}button{padding:10px 15px;margin:5px;border:none;border-radius:10px;background:#e65100;color:#fff}input,select,textarea{width:100%;padding:10px;border-radius:10px;border:1px solid #ccc;margin:6px 0}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #ddd;padding:8px}th{background:#e65100;color:#fff}.atur{background:#e3f2fd;padding:15px;border-radius:10px;border:2px solid #1976d2}.menu{display:flex;gap:8px;margin-bottom:15px}.menu button{flex:1;font-size:15px;padding:12px}.menu button.aktif{background:#1976d2}.menu button.tidakaktif{background:#b0bec5}</style></head>
 <body>
 <div id="login" class="card"><h2>🔐 DASHBOARD GURU</h2><p style="text-align:center">Khusus Guru - Jangan Dibagikan Ke Siswa!</p><label>Password Guru:</label><input type="password" id="pass" placeholder="Masukkan password..."><button onclick="masuk()">MASUK</button><p style="font-size:12px">Password: <b>guru123</b></p></div>
 <div id="dashboard" class="card" style="display:none">
+
+<!-- MENU 2 HALAMAN - BAPAK TINGGAL KLIK, BAPAK -->
+<div class="menu">
+<button id="btn1" class="aktif" onclick="pindah(1)">🏠 HALAMAN 1<br>ATUR TUGAS</button>
+<button id="btn2" class="tidakaktif" onclick="pindah(2)">📊 HALAMAN 2<br>NILAI SISWA</button>
+</div>
+
+<!-- HALAMAN 1 - ATUR TUGAS + TAMBAH MATERI - BAPAK -->
+<div id="hal1">
 <h2>🎛️ ATUR TUGAS - BAPAK YANG PILIH</h2>
 <div class="atur">
 <label>Kelas Yang Mengerjakan:</label><select id="gKelas"><option>10 AKL</option><option>10 TKJ</option><option>10 TKR</option><option>11 AKL</option><option>11 TKJ</option><option>11 TKR</option><option>12 AKL</option><option>12 TKJ</option><option>12 TKR</option></select>
@@ -12,38 +21,35 @@
 <button onclick="aktifkan()" style="background:#1976d2;width:100%;font-size:16px">✅ AKTIFKAN TUGAS UNTUK SISWA</button>
 <div id="pesanAktif" style="margin-top:10px"></div>
 </div>
-<hr><h2>📊 Nilai Siswa</h2>
-<button onclick="loadNilai()">🔄 REFRESH NILAI</button>
-<div id="debug" style="font-size:12px;color:#555;margin:5px 0"></div>
-<div id="tabelNilai" style="overflow-x:auto;margin-top:10px">Belum ada data.</div>
-<hr><h2>➕ Tambah Materi Baru</h2>
+<hr>
+<h2>➕ Tambah Materi Baru</h2>
 <label>Judul Materi:</label><input id="judul" placeholder="Contoh: Akhlak Kepada Orang Tua">
 <label>Soal Level 1:</label><textarea id="s1"></textarea>
 <label>Soal Level 3:</label><textarea id="s3"></textarea>
 <label>Kata Kunci:</label><input id="kunci" placeholder="berbakti, orang tua, sopan">
 <button onclick="tambahMateri()" style="background:#2e7d32">SIMPAN MATERI BARU</button><div id="pesanMateri"></div>
+<p style="font-size:12px;color:#666;text-align:center">💡 Tips: Bapak rekam suara di kelas, kirim ke Meta AI, minta buatkan soal + kata kunci. Nanti paste di sini, Bapak.</p>
+</div>
+
+<!-- HALAMAN 2 - NILAI SISWA - BAPAK -->
+<div id="hal2" style="display:none">
+<h2>📊 Nilai Siswa</h2>
+<button onclick="loadNilai()">🔄 REFRESH NILAI</button>
+<div id="debug" style="font-size:12px;color:#555;margin:5px 0"></div>
+<div id="tabelNilai" style="overflow-x:auto;margin-top:10px">Belum ada data.</div>
+</div>
+
 </div>
 <script>
-// LINK SHEET BAPAK - SUDAH SAYA MASUKIN, BAPAK.
 const SHEET_URL = "https://script.google.com/macros/s/AKfycbzgXGpr9g4kxRPo0Pmz6B6ZBWNuWJDrsOePVzwRX03K3BxWjAwJsI8-kj8pz52mhVbgSg/exec";
-
 function masuk(){let p=document.getElementById('pass').value;if(p==='guru123'){document.getElementById('login').style.display='none';document.getElementById('dashboard').style.display='block';loadNilai();loadConfig();}else{alert('Password salah, Bapak!');}}
-
-// BACA TUGAS DARI SHEET - SUDAH BENER, BAPAK. BUKAN /api/config LAGI.
-async function loadConfig(){
-  try{
-    let r=await fetch(SHEET_URL + "?type=config");
-    let d=await r.json();
-    if(d.kelas){
-      document.getElementById('gKelas').value=d.kelas;
-      document.getElementById('gLevel').value=d.level;
-      document.getElementById('gMateri').value=d.materi;
-      document.getElementById('pesanAktif').innerHTML='📌 Tugas aktif sekarang: <b>'+d.kelas+' - Level '+d.level+' - '+d.materi+'</b>';
-    }
-  }catch(e){}
+function pindah(no){
+  if(no===1){document.getElementById('hal1').style.display='block';document.getElementById('hal2').style.display='none';document.getElementById('btn1').className='aktif';document.getElementById('btn2').className='tidakaktif';}
+  else{document.getElementById('hal1').style.display='none';document.getElementById('hal2').style.display='block';document.getElementById('btn1').className='tidakaktif';document.getElementById('btn2').className='aktif';loadNilai();}
 }
-
-// KIRIM TUGAS KE SHEET - SUDAH BENER, BAPAK. BUKAN /api/config LAGI.
+async function loadConfig(){
+  try{let r=await fetch(SHEET_URL + "?type=config");let d=await r.json();if(d.kelas){document.getElementById('gKelas').value=d.kelas;document.getElementById('gLevel').value=d.level;document.getElementById('gMateri').value=d.materi;document.getElementById('pesanAktif').innerHTML='📌 Tugas aktif sekarang: <b>'+d.kelas+' - Level '+d.level+' - '+d.materi+'</b>';}}catch(e){}
+}
 async function aktifkan(){
   let k=document.getElementById('gKelas').value, l=document.getElementById('gLevel').value, m=document.getElementById('gMateri').value;
   document.getElementById('pesanAktif').innerHTML='⏳ Mengirim tugas ke siswa...';
@@ -51,19 +57,9 @@ async function aktifkan(){
   document.getElementById('pesanAktif').innerHTML='✅ Berhasil! Siswa sekarang melihat: <b>'+k+' - Level '+l+' - '+m+'</b>. Suruh siswa refresh HP-nya, tunggu 3 detik!';
   alert('Tugas sudah aktif, Bapak! Suruh siswa refresh HP-nya!');
 }
-
-// BACA NILAI DARI SHEET - SUDAH BENER, BAPAK.
 async function loadNilai(){
   document.getElementById('debug').innerHTML='Mengambil dari Google Sheet...';
-  try{
-    let res=await fetch(SHEET_URL);
-    let data=await res.json();
-    document.getElementById('debug').innerHTML='Dapat '+data.length+' siswa dari Sheet.';
-    let html='<table><tr><th>Nama</th><th>Kelas</th><th>Materi</th><th>Level</th><th>Nilai</th><th>Waktu</th><th>Jawaban</th></tr>';
-    if(data.length===0){html='Belum ada data. Siswa belum menjawab.';}
-    else{data.forEach(d=>{html+='<tr><td>'+d.nama+'</td><td>'+d.kelas+'</td><td>'+d.materi+'</td><td>'+d.level+'</td><td><b>'+d.nilai+'</b></td><td>'+d.waktu+'</td><td>'+(d.jawaban||'').substring(0,80)+'...</td></tr>';});html+='</table>';}
-    document.getElementById('tabelNilai').innerHTML=html;
-  }catch(e){document.getElementById('debug').innerHTML='❌ Gagal ambil dari Sheet: '+e;}
+  try{let res=await fetch(SHEET_URL);let data=await res.json();document.getElementById('debug').innerHTML='Dapat '+data.length+' siswa dari Sheet.';let html='<table><tr><th>Nama</th><th>Kelas</th><th>Materi</th><th>Level</th><th>Nilai</th><th>Waktu</th><th>Jawaban</th></tr>';if(data.length===0){html='Belum ada data. Siswa belum menjawab.';}else{data.forEach(d=>{html+='<tr><td>'+d.nama+'</td><td>'+d.kelas+'</td><td>'+d.materi+'</td><td>'+d.level+'</td><td><b>'+d.nilai+'</b></td><td>'+d.waktu+'</td><td>'+(d.jawaban||'').substring(0,80)+'...</td></tr>';});html+='</table>';}document.getElementById('tabelNilai').innerHTML=html;}catch(e){document.getElementById('debug').innerHTML='❌ Gagal ambil dari Sheet: '+e;}
 }
 function tambahMateri(){let j=document.getElementById('judul').value;if(!j){alert('Isi judul dulu, Bapak!');return;}document.getElementById('pesanMateri').innerHTML='✅ Materi "'+j+'" disimpan! (Untuk permanen, butuh Firebase)';}
 </script></body></html>
