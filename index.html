@@ -1,5 +1,7 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>AI Akidah Akhlak - Siswa</title>
+<html lang="id"><head><link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#e65100">
+<link rel="apple-touch-icon" href="/icon-192.png"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>AI Akidah Akhlak - Siswa</title>
 <style>body{font-family:Arial;background:#f0f7f0;padding:15px}.card{background:#fff;padding:18px;border-radius:15px;max-width:600px;margin:auto}h2{color:#1a7a3a;text-align:center}button{width:100%;padding:12px;margin:5px 0;border:none;border-radius:10px;background:#1a7a3a;color:#fff;font-size:16px}select,input,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #ccc;margin:8px 0;font-size:15px}#hasil{background:#e8f8ec;padding:15px;border-radius:10px;margin-top:10px;display:none}.tugas{background:#fff8e1;border:2px solid #ffc107;padding:12px;border-radius:10px;text-align:center}</style></head>
 <body><div class="card">
 <h2>🤲 AI Akidah Akhlak</h2><p style="text-align:center">LINK SISWA - Khusus Jawab Soal</p>
@@ -47,5 +49,9 @@ async function nilai(){
   // KIRIM KE GOOGLE SHEET - 1 KALI SAJA, BAPAK. SUDAH BENER, BAPAK.
   await fetch(SHEET_URL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'application/json'}, body: JSON.stringify({nama, kelas, materi: NAMA_MATERI[TUGAS.materi], level: NAMA_LEVEL[TUGAS.level], nilai: data.nilai, jawaban: jawab, waktu: new Date().toLocaleString('id-ID')})}).catch(()=>{});
   hasil.innerHTML += '<br><br><b>✅ Nilai sudah terkirim ke Bapak Guru.</b>';
+}
+</script><script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js');
 }
 </script></body></html>
