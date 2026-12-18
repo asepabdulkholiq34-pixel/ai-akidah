@@ -26,6 +26,14 @@
 function masuk(){let p=document.getElementById('pass').value;if(p==='guru123'){document.getElementById('login').style.display='none';document.getElementById('dashboard').style.display='block';loadNilai();loadConfig();}else{alert('Password salah, Bapak!');}}
 async function loadConfig(){try{let r=await fetch('/api/config');let d=await r.json();if(d.kelas){document.getElementById('gKelas').value=d.kelas;document.getElementById('gLevel').value=d.level;document.getElementById('gMateri').value=d.materi;document.getElementById('pesanAktif').innerHTML='📌 Tugas aktif sekarang: '+d.kelas+' - Level '+d.level+' - '+d.materi;}}catch(e){}}
 async function aktifkan(){let k=document.getElementById('gKelas').value,l=document.getElementById('gLevel').value,m=document.getElementById('gMateri').value;await fetch('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kelas:k,level:l,materi:m})});document.getElementById('pesanAktif').innerHTML='✅ Berhasil! Siswa sekarang melihat: <b>'+k+' - Level '+l+' - '+m+'</b>. Suruh siswa refresh HP-nya!';alert('Tugas sudah aktif, Bapak! Suruh siswa refresh HP-nya!');}
-async function loadNilai(){let res=await fetch('/api/nilai');let data=await res.json().catch(()=>[]);let html='<table><tr><th>Nama</th><th>Kelas</th><th>Materi</th><th>Level</th><th>Nilai</th><th>Waktu</th><th>Jawaban</th></tr>';if(data.length===0){html='Belum ada data. Siswa belum menjawab.';}else{data.forEach(d=>{html+='<tr><td>'+d.nama+'</td><td>'+d.kelas+'</td><td>'+d.materi+'</td><td>'+d.level+'</td><td><b>'+d.nilai+'</b></td><td>'+d.waktu+'</td><td>'+d.jawaban.substring(0,80)+'...</td></tr>';});html+='</table>';}document.getElementById('tabelNilai').innerHTML=html;}
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbzgXGpr9g4kxRPo0Pmz6B6ZBWNuWJDrsOePVzwRX03K3BxWjAwJsI8-kj8pz52mhVbgSg/exec"; // SAMA, PASTE LINK YANG SAMA
+async function loadNilai(){
+  let res = await fetch(SHEET_URL);
+  let data = await res.json().catch(()=>[]);
+  let html='<table><tr><th>Nama</th><th>Kelas</th><th>Materi</th><th>Level</th><th>Nilai</th><th>Waktu</th><th>Jawaban</th></tr>';
+  if(data.length===0){html='Belum ada data. Siswa belum menjawab.';}
+  else{data.forEach(d=>{html+='<tr><td>'+d.nama+'</td><td>'+d.kelas+'</td><td>'+d.materi+'</td><td>'+d.level+'</td><td><b>'+d.nilai+'</b></td><td>'+d.waktu+'</td><td>'+(d.jawaban||'').substring(0,80)+'...</td></tr>';});html+='</table>';}
+  document.getElementById('tabelNilai').innerHTML=html;
+}
 function tambahMateri(){let j=document.getElementById('judul').value;if(!j){alert('Isi judul dulu, Bapak!');return;}document.getElementById('pesanMateri').innerHTML='✅ Materi "'+j+'" disimpan! (Untuk permanen, butuh Firebase)';}
 </script></body></html>
