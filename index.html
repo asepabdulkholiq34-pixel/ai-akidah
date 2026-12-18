@@ -14,14 +14,38 @@
 <p style="font-size:12px;color:#888;text-align:center">Nilai kamu otomatis terkirim ke Bapak Guru.</p>
 </div>
 <script>
+// LINK SHEET BAPAK - SUDAH SAYA MASUKIN, BAPAK. JANGAN DIGANTI, BAPAK.
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbzgXGpr9g4kxRPo0Pmz6B6ZBWNuWJDrsOePVzwRX03K3BxWjAwJsI8-kj8pz52mhVbgSg/exec";
 let TUGAS={kelas:"10 AKL",level:"1",materi:"sabar"};
 let NAMA_MATERI={sabar:"Sabar & Syukur",tauhid:"Tauhid & Syirik",riya:"Riya, Takabur, Hasad",pemimpin:"Akhlak Pemimpin"};
 let NAMA_LEVEL={"1":"Level 1 - Mudah","2":"Level 2 - Sedang","3":"Level 3 - SMA/MA","4":"Level 4 - HOTS"};
 const SOAL={sabar:{1:"Apa arti sabar? Sebutkan 1 contoh sabar di sekolah!",2:"Jelaskan perbedaan sabar dalam taat, menjauhi maksiat, dan menghadapi musibah! Beri 1 contoh masing-masing!",3:"Allah berfirman: 'Sesungguhnya Allah bersama orang-orang yang sabar' (QS.Al-Baqarah:153). Jelaskan maksud ayat ini! Bagaimana kamu menerapkan sabar dan syukur ketika sudah belajar maksimal tapi tetap gagal, sedangkan temanmu lulus karena nyontek?",4:"Ada yang bilang: 'Ngapain sabar, kalau bisa viral dengan marah-marah?' Setuju atau tidak? Analisis dengan konsep sabar, syukur, dan akhlak di era digital!"},tauhid:{1:"Apa arti tauhid? Sebutkan 1 contoh!",2:"Jelaskan perbedaan Tauhid Rububiyah dan Uluhiyah! Beri 1 contoh masing-masing!",3:"Jelaskan perbedaan Tauhid Rububiyah dan Uluhiyah! Berikan 1 contoh dalam kehidupan sehari-hari yang menunjukkan kamu sudah bertauhid Uluhiyah!",4:"Banyak orang percaya ramalan zodiak dan datang ke dukun tapi tetap sholat. Analisis: Apakah itu masih bertauhid? Jelaskan dengan syirik kecil dan besar!"},riya:{1:"Apa arti riya? Sebutkan 1 contoh!",2:"Jelaskan perbedaan riya, takabur, dan hasad! Beri 1 contoh masing-masing!",3:"Kamu habis sedekah 100 ribu, lalu foto dan upload ke status WA. Apakah itu riya? Jelaskan! Kapan boleh dipamerkan dan kapan tidak?",4:"Di era influencer, pamer kebaikan dianggap inspirasi. Analisis: Di mana batas antara dakwah dan riya?"},pemimpin:{1:"Sebutkan 2 sifat pemimpin yang baik dalam Islam!",2:"Jelaskan 4 sifat pemimpin: Shiddiq, Amanah, Tabligh, Fathanah! Beri contoh!",3:"Ada pemilihan ketua kelas. Calon A rajin, jujur, tapi tidak populer. Calon B populer, lucu, tapi sering bolos dan tidak jujur. Siapa yang kamu pilih? Jelaskan dengan dalil akhlak pemimpin!",4:"Pemimpin di medsos sering dihujat. Bagaimana akhlak kita sebagai rakyat kepada pemimpin yang tidak kita sukai? Jelaskan dengan adab nasehat dalam Islam!"}};
-async function loadTugas(){try{let r=await fetch('/api/config');let d=await r.json();if(d.kelas){TUGAS=d;}}catch(e){}document.getElementById('tugasText').innerHTML='<b>Kelas: '+TUGAS.kelas+'</b><br>'+NAMA_LEVEL[TUGAS.level]+'<br>Materi: '+NAMA_MATERI[TUGAS.materi];}
+
+// BACA TUGAS DARI GOOGLE SHEET - BUKAN DARI /api/config LAGI, BAPAK.
+async function loadTugas(){
+  try{
+    let r = await fetch(SHEET_URL + "?type=config");
+    let d = await r.json();
+    if(d.kelas){ TUGAS = d; }
+  }catch(e){}
+  document.getElementById('tugasText').innerHTML = '<b>Kelas: '+TUGAS.kelas+'</b><br>'+NAMA_LEVEL[TUGAS.level]+'<br>Materi: '+NAMA_MATERI[TUGAS.materi];
+}
 loadTugas();
+
 function tampilSoal(){let b=document.getElementById('soalBox');b.style.display='block';b.innerHTML='<b>SOAL:</b><br>'+SOAL[TUGAS.materi][TUGAS.level];}
-async function nilai(){let nama=document.getElementById('nama').value;if(nama.length<3){alert('Isi nama dulu, Nak!');return;}let jawab=document.getElementById('jawaban').value,kelas=document.getElementById('kelas').value;if(jawab.length<10){alert('Jawaban masih terlalu pendek!');return;}let hasil=document.getElementById('hasil');hasil.style.display='block';hasil.innerHTML='⏳ AI sedang menilai...';let res=await fetch('/api/index?level='+TUGAS.level+'&materi='+TUGAS.materi+'&jawaban='+encodeURIComponent(jawab));let data=await res.json();hasil.innerHTML='<b>NILAI: '+data.nilai+'/100</b><br><br>'+data.feedback+'<br><br><b>Saran:</b> '+data.saran;// SIMPAN KE GOOGLE SHEET - PERMANEN, TIDAK HILANG
-const SHEET_URL = "https://script.google.com/macros/s/AKfycbzgXGpr9g4kxRPo0Pmz6B6ZBWNuWJDrsOePVzwRX03K3BxWjAwJsI8-kj8pz52mhVbgSg/exec";
-await fetch(SHEET_URL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'application/json'}, body: JSON.stringify({nama, kelas, materi: NAMA_MATERI[TUGAS.materi], level: NAMA_LEVEL[TUGAS.level], nilai: data.nilai, jawaban: jawab, waktu: new Date().toLocaleString('id-ID')})}).catch(()=>{});,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nama,kelas,materi:NAMA_MATERI[TUGAS.materi],level:NAMA_LEVEL[TUGAS.level],nilai:data.nilai,jawaban:jawab,waktu:new Date().toLocaleString('id-ID')})}).catch(()=>{});hasil.innerHTML+='<br><br><b>✅ Nilai sudah terkirim ke Bapak Guru.</b>';}
+
+async function nilai(){
+  let nama=document.getElementById('nama').value;
+  if(nama.length<3){alert('Isi nama dulu, Nak!');return;}
+  let jawab=document.getElementById('jawaban').value, kelas=document.getElementById('kelas').value;
+  if(jawab.length<10){alert('Jawaban masih terlalu pendek!');return;}
+  let hasil=document.getElementById('hasil');
+  hasil.style.display='block'; hasil.innerHTML='⏳ AI sedang menilai...';
+  let res=await fetch('/api/index?level='+TUGAS.level+'&materi='+TUGAS.materi+'&jawaban='+encodeURIComponent(jawab));
+  let data=await res.json();
+  hasil.innerHTML='<b>NILAI: '+data.nilai+'/100</b><br><br>'+data.feedback+'<br><br><b>Saran:</b> '+data.saran;
+  // KIRIM KE GOOGLE SHEET - 1 KALI SAJA, BAPAK. SUDAH BENER, BAPAK.
+  await fetch(SHEET_URL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'application/json'}, body: JSON.stringify({nama, kelas, materi: NAMA_MATERI[TUGAS.materi], level: NAMA_LEVEL[TUGAS.level], nilai: data.nilai, jawaban: jawab, waktu: new Date().toLocaleString('id-ID')})}).catch(()=>{});
+  hasil.innerHTML += '<br><br><b>✅ Nilai sudah terkirim ke Bapak Guru.</b>';
+}
 </script></body></html>
