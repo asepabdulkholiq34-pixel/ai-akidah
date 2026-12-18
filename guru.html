@@ -1,5 +1,7 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Dashboard Guru</title>
+<html lang="id"><head><link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#e65100">
+<link rel="apple-touch-icon" href="/icon-192.png"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Dashboard Guru</title>
 <style>body{font-family:Arial;background:#fff3e0;padding:15px}.card{background:#fff;padding:18px;border-radius:15px;max-width:800px;margin:auto}h2{color:#e65100;text-align:center}button{padding:10px 15px;margin:5px;border:none;border-radius:10px;background:#e65100;color:#fff}input,select,textarea{width:100%;padding:10px;border-radius:10px;border:1px solid #ccc;margin:6px 0}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #ddd;padding:8px}th{background:#e65100;color:#fff}.atur{background:#e3f2fd;padding:15px;border-radius:10px;border:2px solid #1976d2}.menu{display:flex;gap:8px;margin-bottom:15px}.menu button{flex:1;font-size:15px;padding:12px}.menu button.aktif{background:#1976d2}.menu button.tidakaktif{background:#b0bec5}</style></head>
 <body>
 <div id="login" class="card"><h2>🔐 DASHBOARD GURU</h2><p style="text-align:center">Khusus Guru - Jangan Dibagikan Ke Siswa!</p><label>Password Guru:</label><input type="password" id="pass" placeholder="Masukkan password..."><button onclick="masuk()">MASUK</button><p style="font-size:12px">Password: <b>guru123</b></p></div>
@@ -62,4 +64,8 @@ async function loadNilai(){
   try{let res=await fetch(SHEET_URL);let data=await res.json();document.getElementById('debug').innerHTML='Dapat '+data.length+' siswa dari Sheet.';let html='<table><tr><th>Nama</th><th>Kelas</th><th>Materi</th><th>Level</th><th>Nilai</th><th>Waktu</th><th>Jawaban</th></tr>';if(data.length===0){html='Belum ada data. Siswa belum menjawab.';}else{data.forEach(d=>{html+='<tr><td>'+d.nama+'</td><td>'+d.kelas+'</td><td>'+d.materi+'</td><td>'+d.level+'</td><td><b>'+d.nilai+'</b></td><td>'+d.waktu+'</td><td>'+(d.jawaban||'').substring(0,80)+'...</td></tr>';});html+='</table>';}document.getElementById('tabelNilai').innerHTML=html;}catch(e){document.getElementById('debug').innerHTML='❌ Gagal ambil dari Sheet: '+e;}
 }
 function tambahMateri(){let j=document.getElementById('judul').value;if(!j){alert('Isi judul dulu, Bapak!');return;}document.getElementById('pesanMateri').innerHTML='✅ Materi "'+j+'" disimpan! (Untuk permanen, butuh Firebase)';}
+</script><script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js');
+}
 </script></body></html>
